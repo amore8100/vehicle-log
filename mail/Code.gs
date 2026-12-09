@@ -43,10 +43,10 @@ function doPost(e) {
 }
 
 // 처음 한 번, 편집기 위쪽에서 이 함수를 골라 [실행]을 누르세요.
-// 구글 권한 승인 창이 뜨고, 아래 주소로 시험 메일이 갑니다.
+// 구글 권한 승인 창이 뜨고, 이 구글 계정 자신에게 시험 메일이 갑니다.
 function testSend() {
-  var to = '여기에-본인-회사메일@' + ALLOWED_DOMAINS[0];
-  MailApp.sendEmail(to, '운행일지 앱 시험 메일', '이 메일이 보이면 메일 발송 설정이 끝났습니다.', { name: '운행일지 앱' });
+  var to = Session.getEffectiveUser().getEmail();
+  MailApp.sendEmail(to, '운행일지 앱 시험 메일', '이 메일이 보이면 메일 발송 권한 설정이 끝났습니다.', { name: '운행일지 앱' });
   Logger.log('보냄: ' + to + ' / 오늘 남은 발송 가능 수: ' + MailApp.getRemainingDailyQuota());
 }
 
