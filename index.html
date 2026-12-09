@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>운행일지</title>
+<meta name="theme-color" content="#1f5f4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="운행일지">
+<style>
+  :root {
+    --bg: #f5f4ef; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6a64; --line: #e3e1d9;
+    --accent: #1f5f4a; --accent-ink: #ffffff; --warn: #b4441f; --soft: #eef3f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161715; --card: #20211f; --ink: #ecebe6; --muted: #a3a29b; --line: #34352f;
+      --accent: #5fb391; --accent-ink: #0d1a14; --warn: #e5865f; --soft: #1d2a24;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161715; --card: #20211f; --ink: #ecebe6; --muted: #a3a29b; --line: #34352f;
+    --accent: #5fb391; --accent-ink: #0d1a14; --warn: #e5865f; --soft: #1d2a24;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 16px; line-height: 1.5; padding-bottom: env(safe-area-inset-bottom);
+  }
+  header {
+    position: sticky; top: 0; z-index: 5; background: var(--bg);
+    padding: calc(12px + env(safe-area-inset-top)) 16px 8px; border-bottom: 1px solid var(--line);
+  }
+  header h1 { margin: 0; font-size: 19px; letter-spacing: -0.02em; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  nav { display: flex; gap: 6px; margin-top: 10px; }
+  nav button {
+    flex: 1; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    padding: 8px 0; border-radius: 10px; font-size: 14px;
+  }
+  nav button[aria-current="page"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  main { max-width: 560px; margin: 0 auto; padding: 12px 16px 120px; }
+  section.view { display: none; }
+  section.view.on { display: block; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .card h2 { margin: 0 0 10px; font-size: 16px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  label:first-of-type { margin-top: 0; }
+  input, textarea, select {
+    width: 100%; font: inherit; color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  }
+  input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  textarea { min-height: 64px; resize: vertical; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .big input { font-size: 22px; font-weight: 600; }
+  .unit { position: relative; }
+  .unit span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
+  .unit input { padding-right: 44px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { background: var(--soft); border-radius: 10px; padding: 8px 10px; }
+  .stat .k { font-size: 12px; color: var(--muted); }
+  .stat .v { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  details { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+  details:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+  summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+  .route { border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin-bottom: 8px; }
+  .route .n { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .route input { padding: 8px 10px; }
+  .route .row2 { margin-top: 6px; }
+  .check { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .check:last-child { border-bottom: 0; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex: none; }
+  .seg button { border: 0; background: transparent; color: var(--ink); padding: 6px 10px; font-size: 13px; }
+  .seg button.on { background: var(--accent); color: var(--accent-ink); }
+  .seg button.on.bad { background: var(--warn); color: #fff; }
+  .btn {
+    display: block; width: 100%; border: 0; border-radius: 12px; padding: 14px; font: inherit; font-weight: 600;
+    background: var(--accent); color: var(--accent-ink); margin-top: 8px;
+  }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .btn.small { display: inline-block; width: auto; padding: 8px 12px; font-size: 14px; margin: 0; }
+  .btn:disabled { opacity: .5; }
+  .sticky {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--bg);
+    border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  }
+  .sticky .inner { max-width: 560px; margin: 0 auto; }
+  .note { font-size: 13px; color: var(--muted); }
+  .warn { color: var(--warn); }
+  .hist { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); gap: 8px; }
+  .hist:last-child { border-bottom: 0; }
+  .hist .d { font-weight: 600; }
+  .hist .m { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .hist .acts { display: flex; gap: 6px; flex: none; }
+  #toast {
+    position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); max-width: calc(100% - 32px);
+    background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 10px; font-size: 14px;
+    opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 10;
+  }
+  #toast.on { opacity: .95; }
+</style>
+</head>
+<body>
+<header>
+  <h1>도로청소차량 운행일지</h1>
+  <div class="sub" id="who">처음 한 번 설정해 주세요</div>
+  <nav>
+    <button data-view="today" aria-current="page">오늘 일지</button>
+    <button data-view="history">지난 기록</button>
+    <button data-view="settings">설정</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 오늘 일지 -->
+  <section class="view on" id="view-today">
+    <div class="card">
+      <label for="date">날짜</label>
+      <input type="date" id="date">
+      <div class="row2" style="margin-top:10px">
+        <div class="big">
+          <label for="km">운행계</label>
+          <div class="unit"><input id="km" inputmode="decimal" placeholder="0"><span>km</span></div>
+        </div>
+        <div class="big">
+          <label for="fuel">주유량</label>
+          <div class="unit"><input id="fuel" inputmode="decimal" placeholder="없음"><span>Nm3</span></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label for="water">물사용량</label>
+          <div class="unit"><input id="water" inputmode="decimal" placeholder="없음"><span>톤</span></div>
+        </div>
+        <div>
+          <label for="prev">전일누계 (자동)</label>
+          <div class="unit"><input id="prev" inputmode="decimal"><span>km</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><div class="k">금일누계</div><div class="v" id="s-total">-</div></div>
+        <div class="stat"><div class="k">실작업거리</div><div class="v" id="s-work">-</div></div>
+        <div class="stat"><div class="k">이달 주행거리</div><div class="v" id="s-mkm">-</div></div>
+        <div class="stat"><div class="k">이달 실작업거리</div><div class="v" id="s-mwork">-</div></div>
+      </div>
+      <p class="note" id="s-note" style="margin:8px 0 0"></p>
+    </div>
+
+    <div class="card">
+      <details id="d-routes">
+        <summary>작업구간 <span class="note" id="routes-sum"></span></summary>
+        <div id="today-routes"></div>
+        <button class="btn ghost small" id="routes-save-default">이 구간을 기본값으로 저장</button>
+      </details>
+      <details>
+        <summary>차량 일일점검표 <span class="note" id="checks-sum">모두 양호</span></summary>
+        <div id="checks"></div>
+        <label for="checkDetail">점검요 상세</label>
+        <textarea id="checkDetail"></textarea>
+        <label for="accident">사고 혹은 고장 내용</label>
+        <textarea id="accident"></textarea>
+      </details>
+      <details>
+        <summary>미작업사유</summary>
+        <textarea id="noWork" placeholder="작업하지 않은 날만 적어 주세요"></textarea>
+      </details>
+    </div>
+  </section>
+
+  <!-- 지난 기록 -->
+  <section class="view" id="view-history">
+    <div class="card">
+      <h2>지난 기록</h2>
+      <div id="hist-list"><p class="note">아직 저장된 일지가 없어요.</p></div>
+    </div>
+    <div class="card">
+      <h2>백업</h2>
+      <p class="note">기록은 이 휴대폰에만 저장돼요. 휴대폰을 바꾸기 전에 백업 파일을 받아 두세요.</p>
+      <button class="btn ghost" id="backup">백업 파일 받기</button>
+      <label for="restore" style="margin-top:12px">백업 파일 불러오기</label>
+      <input type="file" id="restore" accept="application/json,.json">
+    </div>
+  </section>
+
+  <!-- 설정 -->
+  <section class="view" id="view-settings">
+    <div class="card">
+      <h2>내 정보</h2>
+      <div class="row2">
+        <div><label for="set-driver">운전원 이름</label><input id="set-driver" autocomplete="name"></div>
+        <div><label for="set-approver">주무관 이름</label><input id="set-approver"></div>
+      </div>
+      <div class="row2">
+        <div><label for="set-group">차량 구분</label><input id="set-group" placeholder="예: 가로1호"></div>
+        <div><label for="set-car">차량번호</label><input id="set-car" placeholder="예: 840소5554"></div>
+      </div>
+      <label for="set-email">받을 회사 메일 주소</label>
+      <input id="set-email" type="email" inputmode="email" autocomplete="email" placeholder="example@korea.kr">
+    </div>
+
+    <div class="card">
+      <h2>누계 시작점</h2>
+      <p class="note" style="margin-top:0">앱을 쓰기 시작하기 바로 전날의 일지 값을 넣어 주세요. 그다음부터는 자동으로 이어서 계산해요.</p>
+      <div class="row2">
+        <div><label for="set-sdate">기준 날짜</label><input type="date" id="set-sdate"></div>
+        <div><label for="set-stotal">그날 금일누계</label><div class="unit"><input id="set-stotal" inputmode="decimal"><span>km</span></div></div>
+      </div>
+      <div class="row2">
+        <div><label for="set-smkm">그날 월 주행거리 누계</label><input id="set-smkm" inputmode="decimal" placeholder="0"></div>
+        <div><label for="set-smwork">그날 월 실작업거리 누계</label><input id="set-smwork" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <label for="set-offset">실작업거리 = 운행계 − </label>
+      <div class="unit"><input id="set-offset" inputmode="decimal" placeholder="5"><span>km</span></div>
+    </div>
+
+    <div class="card">
+      <h2>기본 작업구간</h2>
+      <p class="note" style="margin-top:0">평소 구간을 넣어 두면 매일 자동으로 들어가요. 최대 10줄.</p>
+      <div id="set-routes"></div>
+    </div>
+
+    <button class="btn" id="save-settings">설정 저장</button>
+    <p class="note" style="margin-top:16px">화면 모드:
+      <select id="theme" style="width:auto;padding:4px 8px;margin-left:6px">
+        <option value="">기기 설정 따름</option><option value="light">밝게</option><option value="dark">어둡게</option>
+      </select>
+    </p>
+  </section>
+</main>
+
+<div class="sticky" id="sticky">
+  <div class="inner">
+    <button class="btn" id="send" style="margin:0">일지 파일 만들어 메일로 보내기</button>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="hwpx.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
