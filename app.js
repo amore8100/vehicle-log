@@ -415,8 +415,9 @@
     if (s.startTotal === '') missing.push('기준 누계');
     if (missing.length) { toast(missing.join(', ') + '을(를) 넣어 주세요.'); return; }
     if (s.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email)) { toast('메일 주소 형식을 확인해 주세요.'); return; }
-    if (s.email && CONFIG.mailDomain && s.email.toLowerCase().split('@')[1] !== CONFIG.mailDomain) {
-      toast('회사 메일(@' + CONFIG.mailDomain + ') 주소를 넣어 주세요.'); return;
+    var doms = CONFIG.mailDomains || [];
+    if (s.email && doms.length && doms.indexOf(s.email.toLowerCase().split('@')[1]) < 0) {
+      toast('회사 메일(@' + doms[0] + ') 주소를 넣어 주세요.'); return;
     }
     settings = s;
     if (save(KEY_SETTINGS, settings)) {

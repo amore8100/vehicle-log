@@ -6,7 +6,7 @@
  */
 
 // 받을 수 있는 회사 메일 도메인 (예: 'korea.kr')
-var ALLOWED_DOMAINS = ['jungnang.go.kr'];
+var ALLOWED_DOMAINS = ['jn.go.kr', 'jungnang.go.kr'];
 
 // 앱 config.js의 mailKey와 같은 아무 문자열 (남이 이 주소로 메일을 못 보내게 막는 용도)
 var SHARED_KEY = 'vlog-4e2e20ad4d790471';

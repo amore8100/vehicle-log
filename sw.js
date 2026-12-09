@@ -1,5 +1,5 @@
 /* 오프라인에서도 앱이 열리도록 파일을 저장해 둔다. 새 버전을 올리면 VERSION을 바꾼다. */
-var VERSION = 'vl-3';
+var VERSION = 'vl-4';
 var FILES = ['./', 'index.html', 'app.js', 'hwpx.js', 'config.js', 'vendor/jszip.min.js',
   'template/template.hwpx', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
