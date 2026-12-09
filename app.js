@@ -272,6 +272,8 @@
     return shareOrSave(rec, f, to, subject);
   }
 
+  // 안드로이드 Chrome은 공유 가능한 파일 종류가 정해져 있어(사진·PDF·txt 등) hwpx는 공유 창을 못 띄운다.
+  // 그럴 땐 파일을 저장하고, 메일 앱을 받는 사람·제목이 채워진 채로 열어 첨부만 하면 되게 안내한다.
   function shareOrSave(rec, f, to, subject) {
     var file;
     try { file = new File([f.blob], f.name, { type: 'application/hwp+zip' }); } catch (e) { file = null; }
@@ -282,14 +284,27 @@
         if (to) toast('메일 앱에서 받는 사람 칸에 붙여넣기 하세요. (' + to + ' 복사됨)', 6000);
       }).catch(function (err) {
         if (err && err.name === 'AbortError') return;
-        download(f);
-        toast('파일을 저장했어요. 메일에 첨부해서 보내 주세요.', 5000);
+        saveAndGuide(rec, f, to, subject);
       });
     }
-    download(f);
-    toast('파일을 저장했어요. 메일에 첨부해서 ' + (to || '회사 메일') + ' 로 보내 주세요.', 6000);
+    saveAndGuide(rec, f, to, subject);
     return Promise.resolve();
   }
+
+  function saveAndGuide(rec, f, to, subject) {
+    download(f);
+    var body = rec.calc.date + ' 도로청소차량 운행일지입니다.\n운행계 ' + rec.calc.km + 'km, 금일누계 ' + rec.calc.total +
+      'km\n\n(첨부: ' + f.name + ')';
+    $('saved-name').textContent = f.name;
+    $('saved-mail').href = 'mailto:' + encodeURIComponent(to || '').replace(/%40/g, '@') +
+      '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    $('saved').classList.add('on');
+  }
+  $('saved-close').addEventListener('click', function () { $('saved').classList.remove('on'); });
+  $('saved-mail').addEventListener('click', function () {
+    setTimeout(function () { $('saved').classList.remove('on'); }, 500);
+  });
+  $('saved').addEventListener('click', function (e) { if (e.target === $('saved')) $('saved').classList.remove('on'); });
 
   $('send').addEventListener('click', function () {
     if (!settings) { toast('먼저 설정을 저장해 주세요.'); show('settings'); return; }
