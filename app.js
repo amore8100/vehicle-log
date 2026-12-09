@@ -251,8 +251,15 @@
 
   // 메일 서버(구글 Apps Script)가 설정돼 있으면 거기로, 아니면 휴대폰 공유/저장
   function deliver(rec, f) {
-    var to = clean(rec.settings.email);
+    // 지난 기록을 다시 보낼 때도 지금 설정의 메일 주소를 쓴다
+    var to = clean((settings && settings.email) || rec.settings.email);
     var subject = subjectOf(rec);
+    if (CONFIG.mailEndpoint && !to) {
+      toast('설정에 받을 회사 메일 주소를 넣고 저장한 뒤, 다시 보내기를 눌러 주세요. 오늘 기록은 저장됐어요.', 7000);
+      show('settings');
+      $('set-email').focus();
+      return Promise.resolve();
+    }
     if (CONFIG.mailEndpoint && to) {
       return toBase64(f.blob).then(function (b64) {
         return fetch(CONFIG.mailEndpoint, {
@@ -408,6 +415,9 @@
     if (s.startTotal === '') missing.push('기준 누계');
     if (missing.length) { toast(missing.join(', ') + '을(를) 넣어 주세요.'); return; }
     if (s.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email)) { toast('메일 주소 형식을 확인해 주세요.'); return; }
+    if (s.email && CONFIG.mailDomain && s.email.toLowerCase().split('@')[1] !== CONFIG.mailDomain) {
+      toast('회사 메일(@' + CONFIG.mailDomain + ') 주소를 넣어 주세요.'); return;
+    }
     settings = s;
     if (save(KEY_SETTINGS, settings)) {
       updateWho();
@@ -442,6 +452,11 @@
     $('date').value = todayStr();
     show('settings');
   }
+
+  var ms = $('mail-status');
+  if (ms) ms.textContent = CONFIG.mailEndpoint
+    ? '메일 자동 발송: 켜짐 — 보내기 버튼을 누르면 이 주소로 일지 파일이 바로 갑니다. (' + (CONFIG.version || '') + ')'
+    : '메일 자동 발송: 꺼짐 — 파일을 저장한 뒤 직접 메일에 첨부해 주세요.';
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').catch(function () {});
