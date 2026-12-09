@@ -4,6 +4,6 @@
  * mailKey: Apps Script의 SHARED_KEY와 같은 값.
  */
 window.APP_CONFIG = {
-  mailEndpoint: '',
+  mailEndpoint: 'https://script.google.com/macros/s/AKfycbwW-WX0xNr7emH7m5gqv40uhJ9OjXjUZICaH4866uBxHgMa6KK1JIUll2Ye5X8cpZRd5A/exec',
   mailKey: 'vlog-4e2e20ad4d790471'
 };
