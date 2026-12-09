@@ -9,7 +9,7 @@
 var ALLOWED_DOMAINS = ['korea.kr'];
 
 // 앱 config.js의 mailKey와 같은 아무 문자열 (남이 이 주소로 메일을 못 보내게 막는 용도)
-var SHARED_KEY = '여기에-아무-긴-문자열';
+var SHARED_KEY = 'vlog-4e2e20ad4d790471';
 
 var MAX_BYTES = 2 * 1024 * 1024;
 
@@ -40,6 +40,14 @@ function doPost(e) {
   } catch (err) {
     return reply({ ok: false, error: String(err && err.message || err) });
   }
+}
+
+// 처음 한 번, 편집기 위쪽에서 이 함수를 골라 [실행]을 누르세요.
+// 구글 권한 승인 창이 뜨고, 아래 주소로 시험 메일이 갑니다.
+function testSend() {
+  var to = '여기에-본인-회사메일@' + ALLOWED_DOMAINS[0];
+  MailApp.sendEmail(to, '운행일지 앱 시험 메일', '이 메일이 보이면 메일 발송 설정이 끝났습니다.', { name: '운행일지 앱' });
+  Logger.log('보냄: ' + to + ' / 오늘 남은 발송 가능 수: ' + MailApp.getRemainingDailyQuota());
 }
 
 function reply(obj) {

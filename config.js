@@ -5,5 +5,5 @@
  */
 window.APP_CONFIG = {
   mailEndpoint: '',
-  mailKey: ''
+  mailKey: 'vlog-4e2e20ad4d790471'
 };
