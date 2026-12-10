@@ -87,16 +87,41 @@
         '<div class="n">' + (i + 1) + '번째 줄</div>' +
         '<div class="row2"><input data-k="road" placeholder="도로명" value="' + esc(r.road) + '">' +
         '<input data-k="section" placeholder="구간 (예: 이화교~능산길)" value="' + esc(r.section) + '"></div>' +
-        '<div class="row2"><input data-k="start" placeholder="출발 05:00" inputmode="numeric" value="' + esc(r.start) + '">' +
-        '<input data-k="end" placeholder="도착 07:00" inputmode="numeric" value="' + esc(r.end) + '"></div>';
+        '<div class="row2"><label class="t">출발 시간<input data-k="start" placeholder="직접 입력" inputmode="numeric" value="' + esc(r.start) + '"></label>' +
+        '<label class="t">도착 시간<input data-k="end" placeholder="직접 입력" inputmode="numeric" value="' + esc(r.end) + '"></label></div>';
       div.querySelectorAll('input').forEach(function (inp) {
         inp.addEventListener('input', function () {
           routes[i][inp.dataset.k] = inp.value;
           if (onChange) onChange();
         });
+        // 시간은 숫자만 눌러도 05:30 모양으로 맞춘다 (예: 530 → 05:30, 6 → 06:00)
+        if (inp.dataset.k === 'start' || inp.dataset.k === 'end') {
+          inp.addEventListener('blur', function () {
+            var t = fmtTime(inp.value);
+            if (t !== inp.value) {
+              inp.value = t;
+              routes[i][inp.dataset.k] = t;
+              if (onChange) onChange();
+            }
+          });
+        }
       });
       container.appendChild(div);
     });
+  }
+  function fmtTime(v) {
+    var raw = clean(v);
+    var d = raw.replace(/[^0-9]/g, '');
+    if (!d || d.length > 4 || /[^0-9:.\s시분]/.test(raw)) return raw;
+    var h, m;
+    if (/[:.\s시]/.test(raw)) {
+      var parts = raw.split(/[^0-9]+/).filter(Boolean);
+      h = parts[0]; m = parts[1] || '0';
+    } else if (d.length <= 2) { h = d; m = '0'; }
+    else { h = d.slice(0, d.length - 2); m = d.slice(-2); }
+    h = Number(h); m = Number(m);
+    if (h > 24 || m > 59) return raw;
+    return ('0' + h).slice(-2) + ':' + ('0' + m).slice(-2);
   }
   function routeSummary(routes) {
     var used = routes.filter(function (r) { return clean(r.road) || clean(r.section); });

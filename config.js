@@ -7,5 +7,5 @@ window.APP_CONFIG = {
   mailEndpoint: 'https://script.google.com/macros/s/AKfycbwW-WX0xNr7emH7m5gqv40uhJ9OjXjUZICaH4866uBxHgMa6KK1JIUll2Ye5X8cpZRd5A/exec',
   mailKey: 'vlog-4e2e20ad4d790471',
   mailDomains: ['jn.go.kr', 'jungnang.go.kr'],
-  version: 'vl-4'
+  version: 'vl-5'
 };
