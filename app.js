@@ -291,6 +291,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ key: CONFIG.mailKey || '', to: to, subject: subject, filename: f.name, data: b64,
+            driverName: rec.settings.driverName || '', carNo: rec.settings.carNo || '', logDate: rec.calc.date,
             body: rec.calc.date + ' 도로청소차량 운행일지입니다.\n운행계 ' + rec.calc.km + 'km, 금일누계 ' + rec.calc.total + 'km' })
         });
       }).then(function (r) { return r.json(); }).then(function (res) {
@@ -304,7 +305,22 @@
     return shareOrSave(rec, f, to, subject);
   }
 
+  // 사용 기록 (메일 발송은 서버가 직접 기록하고, 파일 저장·공유만 여기서 알린다)
+  function logUse(rec, method) {
+    if (!CONFIG.mailEndpoint) return;
+    try {
+      fetch(CONFIG.mailEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ key: CONFIG.mailKey || '', action: 'log', method: method,
+          driverName: rec.settings.driverName || '', carNo: rec.settings.carNo || '', logDate: rec.calc.date,
+          to: clean((settings && settings.email) || rec.settings.email) })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
   function shareOrSave(rec, f, to, subject) {
+    logUse(rec, '파일 저장/공유');
     var file;
     try { file = new File([f.blob], f.name, { type: 'application/hwp+zip' }); } catch (e) { file = null; }
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
